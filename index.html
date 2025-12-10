@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sprengstoffspürhund - Lernkontrolle (Module 2-5)</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0; padding:0; background:#f7f9fc; color:#111; }
+    header { background:#0b5fab; color:white; padding:16px; text-align:center; }
+    .container{max-width:900px;margin:20px auto;padding:16px;background:white;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.08);}
+    .module-list li{list-style:none;padding:8px;border-bottom:1px solid #eee;cursor:pointer;}
+    .module-list li:hover{background:#f0f6ff;}
+    .question{font-weight:600;margin-bottom:8px;}
+    .controls{margin-top:12px;}
+    button{background:#0b5fab;color:white;border:none;padding:10px 14px;border-radius:6px;cursor:pointer;}
+    button.secondary{background:#e6eef9;color:#0b5fab;}
+    input[type="text"]{width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;}
+    .progress{margin-top:10px;color:#666;}
+    .result{padding:12px;background:#eef9f0;border-radius:6px;margin-top:12px;}
+    .review-card{border:1px solid #eee;padding:10px;border-radius:6px;margin-bottom:8px;}
+    footer{padding:12px;text-align:center;color:#666;font-size:13px;}
+    .mcq-list{padding:0;margin:0;}
+    .mcq-list li{list-style:none;padding:8px;background:#fbfbfb;border-radius:6px;margin-bottom:8px;cursor:pointer;border:1px solid #eee;}
+    .correct{color:green;font-weight:700;}
+    .wrong{color:red;font-weight:700;}
+    .small{font-size:13px;color:#666;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sprengstoffspürhund — Lernkontrolle (Module 2–5)</h1>
+    <div class="small">Web-App / PWA — Modulwahl, Fragen, Punkte & Auswertung</div>
+  </header>
+
+  <div class="container" id="app">
+    <div id="main">
+      <h2>Module wählen</h2>
+      <ul class="module-list" id="moduleList"></ul>
+      <div class="small" style="margin-top:12px">Tipp: Auf iPhone → Teilen → "Zum Home-Bildschirm" hinzufügen</div>
+    </div>
+
+    <div id="quiz" style="display:none">
+      <button id="backBtn" class="secondary">← Zurück zur Modulauswahl</button>
+      <h2 id="moduleTitle"></h2>
+      <div id="qbox" style="margin-top:12px"></div>
+      <div class="controls" id="controls"></div>
+      <div class="progress" id="progress"></div>
+      <div style="margin-top:12px">
+        <button id="skipBtn" class="secondary">Überspringen</button>
+        <button id="submitBtn">Antwort abschicken</button>
+      </div>
+    </div>
+
+    <div id="result" style="display:none">
+      <h2>Ergebnis</h2>
+      <div id="scoreBox" class="result"></div>
+      <h3>Review</h3>
+      <div id="reviewList"></div>
+      <button id="restartBtn" class="secondary">Noch einmal / Modul wählen</button>
+    </div>
+  </div>
+
+<script>
+const data = {
+  "modules": [
+    {
+      "id":"mod2",
+      "title":"Modul 2 – Grundausbildung und Grundlagen",
+      "questions":[
+        {"id":"2-1","type":"short_answer","question":"Was ist ein passives Anzeigeverhalten?","answers":["regloses verweisen","stehen","liegen"],"points":2},
+        {"id":"2-2","type":"short_answer","question":"Warum sollen Sprengstoffspürhunde Passivreaktionen zeigen?","answers":["um keine gefahr auszulösen","um keine gefahr auszulosen","sicherheit","um keine gefahr zu verursachen"],"points":2},
+        {"id":"2-3","type":"short_answer","question":"Was sind Verleiterstoffe?","answers":["stoffe die den hund ablenken","ablenkende gerüche","ablenkende gerueche","störgerüche","stoergerueche"],"points":1},
+        {"id":"2-4","type":"short_answer","question":"Nennen Sie zwei Gruppen von Verleitern + Beispiel.","answers":["alltagsgerüche: gewürze; futter: hundefutter; ausbildungsartikel: handschuhe; arbeitsumfeld: klebeband; streusalz"],"points":4},
+        {"id":"2-5","type":"short_answer","question":"Unterschied direkte Verbindung vs Geruchsdurchdringung?","answers":["direkt: klarer geruchsstrom; durchdringung: diffusion durch material ohne klaren strom","direkt: geruchsstrom; durchdringung: keine direkte luftströmung","direkt: geruchsstrom; durchdringung: keine direkte luftstroemung"],"points":2},
+        {"id":"2-6","type":"short_answer","question":"Welches Ziel hat das Einsatztraining?","answers":["leistung unter realen bedingungen prüfen und ausbauen","leistung unter realen bedingungen prufen und ausbauen","prüfung und ausbau der leistung","pruefung und ausbau der leistung"],"points":1},
+        {"id":"2-7","type":"short_answer","question":"Was geschieht beim Diskriminierungstraining?","answers":["fehlerquellen werden angeboten um den hund zu lehren sie auszuschließen","fehlerquellen werden angeboten um den hund zu lehren sie auszuschliessen","hund lernt falsche gerüche zu ignorieren","hund lernt falsche gerueche zu ignorieren"],"points":1},
+        {"id":"2-8","type":"short_answer","question":"Nennen Sie drei wichtige Sprengstoffe, die zuerst konditioniert werden sollten.","answers":["rdx","petn","tnt","an","anfo","nitroglycerin","nitroglykol","hmx"],"points":3},
+        {"id":"2-9","type":"short_answer","question":"Wie heißt die von Pawlow begründete Lerntheorie?","answers":["klassische konditionierung"],"points":2},
+        {"id":"2-10","type":"short_answer","question":"Wie heißt die von Skinner begründete Lerntheorie?","answers":["operante konditionierung"],"points":2},
+        {"id":"2-11","type":"short_answer","question":"Junger Hund öffnet Mülleimer und frisst. A) Wird Verhalten häufiger? B) Welche Lerntheorie? C) Welche Art Verstärker?","answers":["ja; operante konditionierung; direkt positive verstärkung","ja; operante konditionierung; direkt positive verstaerkung","ja; operant; positive verstärkung","ja; operant; positive verstaerkung","ja; operante konditionierung; futter als verstärker","ja; operante konditionierung; futter als verstaerker"],"points":3},
+        {"id":"2-12","type":"short_answer","question":"Hund reagiert reflexartig panisch auf Klingel. Welche Lernform liegt zugrunde?","answers":["klassische konditionierung","konditionierung"],"points":1},
+        {"id":"2-13","type":"short_answer","question":"Wozu dient das Ritual in der Ausbildung?","answers":["als schlüsselreiz um suchverhalten anzuregen","als schluesselreiz um suchverhalten anzuregen","schlüsselreiz","schluesselreiz"],"points":2},
+        {"id":"2-14","type":"short_answer","question":"Was markiert der Klicker?","answers":["das erwünschte verhalten und den zeitpunkt der belohnung","das erwuenschte verhalten und den zeitpunkt der belohnung","erwünschtes verhalten","erwuenschtes verhalten"],"points":2},
+        {"id":"2-15","type":"short_answer","question":"Schwein suhlt sich gegen Fliegen. Lernform & Verstärkung?","answers":["operante konditionierung; negative verstärkung","operante konditionierung; negative verstaerkung","operant; negative verstärkung","operant; negative verstaerkung"],"points":2},
+        {"id":"2-16","type":"short_answer","question":"Aktionen die negativen Reiz verringern werden wahrscheinlicher. Richtig oder falsch?","answers":["richtig"],"points":1},
+        {"id":"2-17","type":"short_answer","question":"Auch einsatzfähiger Hund lernt weiter. Hundeführer soll Reize beobachten? Richtig oder falsch?","answers":["richtig"],"points":1},
+        {"id":"2-18","type":"short_answer","question":"Straßenhund lernt: freundliche Kontaktaufnahme → Futter. Lerntheorie & Verstärkung?","answers":["operante konditionierung; direkt positive verstärkung","operante konditionierung; direkt positive verstaerkung","operant; positive verstärkung","operant; positive verstaerkung"],"points":2},
+        {"id":"2-19","type":"short_answer","question":"Wie helfen Sie dem Hund in unbekannter Umgebung sein Suchverhalten zu zeigen?","answers":["ritual; startsignal; ruhige umgebung; bekannte abläufe wiederholen","ritual; startsignal; ruhige umgebung; bekannte ablaeufe wiederholen","suchbeginn ritual","ritual startsignal"],"points":2},
+        {"id":"2-20","type":"short_answer","question":"An wen wenden bei Problemen im Suchverhalten?","answers":["zugelassener ausbilder","ausbilder"],"points":1},
+        {"id":"2-21","type":"short_answer","question":"Was ist ein Beutestück?","answers":["ball oder ähnliches spielzeug","ball oder aehnliches spielzeug","ball"],"points":1},
+        {"id":"2-22","type":"short_answer","question":"Hund irritiert durch Klebeband. Was tun?","answers":["klebeband entfernen; probe an ausbilder geben","entfernen und ausbilder informieren"],"points":1},
+        {"id":"2-23","type":"short_answer","question":"Hund kratzt am Zielstoff. Was tun?","answers":["unterbinden; passive anzeige fördern","unterbinden; passive anzeige foerdern","unterbinden"],"points":2},
+        {"id":"2-24","type":"short_answer","question":"Hund verweist falsch. Was dürfen Sie niemals tun?","answers":["belohnen","nicht belohnen"],"points":1},
+        {"id":"2-25","type":"short_answer","question":"Beispiel indirekt negative Verstärkung?","answers":["druck lässt nach wenn hund korrekt reagiert (z. b. geschirrdruck nimmt ab)","druck laesst nach wenn hund korrekt reagiert (z. b. geschirrdruck nimmt ab)"],"points":1},
+        {"id":"2-26","type":"short_answer","question":"Beispiel indirekt positive Verstärkung?","answers":["korrekturen beenden","aufhören von korrekturen als belohnung","aufhoeren von korrekturen als belohnung"],"points":1},
+        {"id":"2-27","type":"short_answer","question":"Zuchtfische schwimmen herbei wenn etwas ins Wasser fällt. Warum? Lerntheorie?","answers":["klassische konditionierung; platschen wurde mit futter assoziiert","klassische konditionierung; platschen wurde mit futter assoziiert."],"points":2},
+        {"id":"2-28","type":"short_answer","question":"Wer organisiert die Ausbildungsschritte?","answers":["zugelassener ausbilder","ausbilder"],"points":1},
+        {"id":"2-29","type":"short_answer","question":"Welche Gegenstände führen Sie stets bei sich?","answers":["beutestueck; klicker; leine","beutestück; klicker; leine","beutestück klicker leine"],"points":3},
+        {"id":"2-30","type":"short_answer","question":"Was bedeuten SSH und EDD?","answers":["sprengstoffspuerhund","sprengstoffspürhund","explosive detection dog","explosive detection dog (edd)"],"points":2}
+      ]
+    },
+    {
+      "id":"mod3",
+      "title":"Modul 3 – Einsatz von Sprengstoffspürhunden",
+      "questions":[
+        {"id":"3-1","type":"short_answer","question":"Welche EU-Verordnung regelt Grundstandards für Luftsicherheit?","answers":["dvo (eu) 2015/1998","eu 2015/1998","2015/1998"],"points":2},
+        {"id":"3-2","type":"short_answer","question":"Nennen Sie einen Sprengstoffanschlag auf die Luftsicherheit der Vergangenheit.","answers":["lockerbie"],"points":1},
+        {"id":"3-3","type":"short_answer","question":"Was ist eine USBV?","answers":["unkonventionelle spreng- und brandvorrichtung","unkonventionelle spreng brandvorrichtung"],"points":1},
+        {"id":"3-4","type":"short_answer","question":"Nennen Sie 3 Stärken des Diensthundes.","answers":["selbstständig","riechleistung","finderinstinkt","mobilität","mobilitaet"],"points":3},
+        {"id":"3-5","type":"short_answer","question":"Nennen Sie drei Schwächen des Diensthundes.","answers":["abhängigkeit von gesundheit kondition wetter","abhängigkeit von gesundheit, kondition, wetter","krankheiten","wetterempfindlichkeit"],"points":3},
+        {"id":"3-6","type":"short_answer","question":"Was ist ein Geruchschwellenwert?","answers":["geringste wahrnehmbare konzentration eines geruchs","geruchsgrenzwert"],"points":1},
+        {"id":"3-7","type":"short_answer","question":"Was ist ein Geruchsstrom?","answers":["geruchsspur aus molekülen in der luft","geruchsstrom"],"points":1},
+        {"id":"3-8","type":"short_answer","question":"Wozu führt starker Wind bei Geruchsentwicklung?","answers":["verwirbelungen; gestörter geruchsstrom","verwirbelungen; gestoerter geruchsstrom"],"points":1},
+        {"id":"3-9","type":"short_answer","question":"Was prüft der Hundeführer bevor er eine Absuche beginnt (außer Luftfracht)?","answers":["eignung zur absuche; gefahrenquellen; umgebung","eignung zur absuche","gefahrenquellen"],"points":1},
+        {"id":"3-10","type":"short_answer","question":"Wozu dienen Absuchen von vorne nach hinten und unten nach oben?","answers":["eigenschutz; übersicht; vollständigkeit","eigenschutz","vollständigkeit der suche","vollstaendigkeit der suche"],"points":1},
+        {"id":"3-11","type":"short_answer","question":"Was ist eine Freisuche?","answers":["hund bewegt sich selbstständig durch die lage","hund bewegt sich selbststaendig durch die lage","freisuche"],"points":2},
+        {"id":"3-12","type":"short_answer","question":"Nennen Sie drei Vorteile der Freisuche.","answers":["sicherer fuer hf; nutzt instinkt; schnelle abdeckung","sicher fuer hundeführer; nutzt instinktverhalten; deckt fläche schnell ab"],"points":3},
+        {"id":"3-13","type":"short_answer","question":"Nennen Sie einen Nachteil der Freisuche.","answers":["ungenauigkeit","ungenau"],"points":1},
+        {"id":"3-14","type":"short_answer","question":"Nennen Sie einen Vorteil der Feinsuche.","answers":["sehr präzise","sehr praezise"],"points":1},
+        {"id":"3-15","type":"short_answer","question":"Nennen Sie einen Nachteil der Feinsuche.","answers":["lang und stressig fuer hund","lange dauernd und stressig für den hund","lange dauernd und stressig fuer den hund"],"points":1},
+        {"id":"3-16","type":"short_answer","question":"Bei leichtem Windzug: In welche Richtung arbeiten Sie?","answers":["gegen den wind","gegen die windrichtung","so dass hund im geruchsstrom arbeitet"],"points":1},
+        {"id":"3-17","type":"short_answer","question":"Nennen Sie fünf vorbereitende Maßnahmen an der Fracht.","answers":["prüfung awb dokumente; plausibilitätsprüfung; verpackungszustand prüfen; ggf umverpackungen öffnen; atmosphärenkontakt prüfen (öffnungen)","pruefung awb dokumente; plausibilitaetspruefung; verpackungszustand pruefen; ggf umverpackungen oeffnen; atmosphaerenkontakt pruefen"],"points":5},
+        {"id":"3-18","type":"short_answer","question":"Nennen Sie fünf Anforderungen an Frachtstücke.","answers":["auf paletten; drehfreiheit fuer hund; nicht höher als 130cm; nicht tiefer als 100cm; keine trockeneis oder dangerous goods","auf paletten; drehfreiheit für hund; nicht höher als 130cm; nicht tiefer als 100cm; keine trockeneis oder dangerous goods"],"points":5},
+        {"id":"3-19","type":"short_answer","question":"Nennen Sie zwei Maßnahmen der Nachbereitung und den vergebenen Sicherheitsstatus.","answers":["manipulationen verschließen; paketband erneuern; sicherheitsstatus spx by edd dokumentieren","manipulationen verschliessen; paketbaender erneuern; sicherheitsstatus spx by edd dokumentieren"],"points":3},
+        {"id":"3-20","type":"short_answer","question":"Wie hoch ist die täglich zulässige Gesamtdienstzeit des Diensthundes?","answers":["8 std","8 stunden"],"points":2},
+        {"id":"3-21","type":"short_answer","question":"Worüber führen Sie minutengenaue Aufzeichnungen? Nenne fünf Wörter.","answers":["ort; anfang; ende; pause; summe der zeiten","ort anfang ende pause summe"],"points":5},
+        {"id":"3-22","type":"short_answer","question":"Wozu dienen Bestätigungslagen?","answers":["motivation","bestätigung der arbeit; motivation"],"points":1},
+        {"id":"3-23","type":"short_answer","question":"Sie erhalten Meldung durch Hund, bei Referenzprüfung besteht Verdacht. Wer ist zu benachrichtigen?","answers":["vorgesetzter","einsatzleitung","sicherheitsverantwortlicher"],"points":2},
+        {"id":"3-24","type":"short_answer","question":"Was ist AWB?","answers":["air waybill","luftfrachtbrief","bill"],"points":1},
+        {"id":"3-25","type":"short_answer","question":"Sendung mit vier Ölfässern soll schnell raus, zuerst absuchen? Bewertung.","answers":["reihenfolge nach sicherheitskonzept; nicht nur auf wunsch des regb; sicherheit geht vor"],"points":2},
+        {"id":"3-26","type":"short_answer","question":"60 Paletten mit je einem Karton, RegB möchte Hongkong-Sendung zuerst bearbeiten. Geht das?","answers":["ja"],"points":1},
+        {"id":"3-27","type":"short_answer","question":"Montag kürzer arbeiten und Freitag länger (mehr als 8 Std). Zulässig?","answers":["nicht möglich; max 8 stunden pro tag","nicht moeglich; max 8 stunden pro tag"],"points":2},
+        {"id":"3-28","type":"short_answer","question":"Große Menge Fracht, Liste vom Mitarbeiter – Stellungnahme.","answers":["nur auf im lfsp beschriebener suchfläche absuchen","nur auf lfsp-fläche absuchen"],"points":1},
+        {"id":"3-29","type":"short_answer","question":"Zoo-Fracht: Kiste mit Wölfen, eine mit Zebra. Was tun?","answers":["fracht abweisen","ablehnen"],"points":2},
+        {"id":"3-30","type":"short_answer","question":"Hund zeigt mehrfach Interesse, aber keine Anzeige. Was tun?","answers":["person benachrichtigen; objekt prüfen; kontrollieren lassen"],"points":2},
+        {"id":"3-31","type":"short_answer","question":"Fracht ist mit Gefahrgut-Sticker gekennzeichnet. Was tun?","answers":["dg fracht wird abgewiesen oder nach dg-regeln behandelt; spürhund darf nicht einsetzen"],"points":2}
+      ]
+    },
+    {
+      "id":"mod4",
+      "title":"Modul 4 – Sprengstoffkunde, Kontaminationen und Grundlagen",
+      "questions":[
+        {"id":"4-1","type":"short_answer","question":"Was ist ein zusammengesetzter Sprengstoff?","answers":["aus mehreren komponenten bestehender sprengstoff","mehrere komponenten"],"points":2},
+        {"id":"4-2","type":"short_answer","question":"Nenne vier einheitliche Sprengstoffe.","answers":["petn","tnt","tetryl","hmx","dnt"],"points":4},
+        {"id":"4-3","type":"short_answer","question":"Was ist DMNB?","answers":["markierungsstoff für plastiksprengstoffe","markierungsstoff fuer plastiksprengstoffe","dmnb markierungsstoff"],"points":1},
+        {"id":"4-4","type":"short_answer","question":"Mein Hund ist an 66 Sprengstoffen ausgebildet – Stellungnahme.","answers":["unwahrscheinlich; viele sprengstoffe teilen geruchsbestandteile; praxis ist auswahl wichtiger signaturen"],"points":2},
+        {"id":"4-5","type":"short_answer","question":"Haben Spürhundeführer automatisch das Recht Sprengstoffe zu führen? Richtig oder falsch?","answers":["falsch"],"points":1},
+        {"id":"4-6","type":"short_answer","question":"Was ist der wichtigste Bestandteil von ANFO?","answers":["ammoniumnitrat","an"],"points":1},
+        {"id":"4-7","type":"short_answer","question":"Nenne einen Sprengstoff, der besonders stark riecht.","answers":["nitroglykol","nitroglycerin","ng"],"points":1},
+        {"id":"4-8","type":"short_answer","question":"Was sind Selbstlaborate?","answers":["selbst hergestellte sprengstoffe","selbstlaborate"],"points":1},
+        {"id":"4-9","type":"short_answer","question":"Das kleine blaue Buch nach §20 SprengG: Wie heißt es und wozu braucht man es?","answers":["befähigungsschein; berechtigt aufbewahrung verwenden transport abgabe nach vorschrift","befaehigungsschein; berechtigt aufbewahrung verwenden transport abgabe nach vorschrift"],"points":2},
+        {"id":"4-10","type":"short_answer","question":"Nenne 3 gefährliche Eigenschaften von TNT.","answers":["explosionsgefährlich","explosionsgefaehrlich","giftig","krebserzeugend"],"points":3},
+        {"id":"4-11","type":"short_answer","question":"Stoffträgerglas fällt runter und zerbricht – was braucht man in so einem Fall?","answers":["schutzhandschuhe; reinigungsmaterial; geeigneten entsorgungsbehälter"],"points":1},
+        {"id":"4-12","type":"short_answer","question":"Suchlage in 180 cm Höhe: Stellungnahme (max. Höhe?)","answers":["nicht zulässig; maximale höhe 130 cm","nicht zulaessig; maximale hoehe 130 cm","maximale höhe 130 cm","maximale hoehe 130 cm"],"points":1},
+        {"id":"4-13","type":"short_answer","question":"Suchlage liegen lassen, Kaffee holen — Ja/Nein? Warum?","answers":["nein; kontamination verdunstung veränderung der lage","nein; kontamination; lage verändert sich"],"points":2},
+        {"id":"4-14","type":"short_answer","question":"Poladyn in Karton: Problem für nächsten Hund? Begriff/Konsequenz.","answers":["kontamination; karton bleibt mit sprengstoffgeruch behaftet; hund wird reagieren","kontamination"],"points":2},
+        {"id":"4-15","type":"short_answer","question":"Sprengstoff in beschädigter Shishatabak-Kiste mit Pinzette 30cm tief einbringen — Stellungnahme.","answers":["wird durch fremdgeruch kontaminiert; ungeeignetes versteck","kontamination durch fremdgeruch"],"points":2},
+        {"id":"4-16","type":"short_answer","question":"Karton beim Platzieren in der Hand behalten — Stellungnahme.","answers":["karton ist mit menschlichem geruch kontaminiert; nicht optimal für suchlage","kontamination mit menschengeruch"],"points":2},
+        {"id":"4-17","type":"short_answer","question":"Tag der Prüfung beim LBA: Wie geben Sie eine Meldung?","answers":["hand hoch strecken und meldung sagen","handzeichen und verbale meldung"],"points":2},
+        {"id":"4-18","type":"short_answer","question":"Wem ist zu jeder Zeit Folge zu leisten bei Prüfung?","answers":["prüfungskommission","pruefungskommission"],"points":1},
+        {"id":"4-19","type":"short_answer","question":"Welche Kleidungsstücke führen Sie zur Prüfung?","answers":["warnweste; sicherheitsschuhe"],"points":2},
+        {"id":"4-20","type":"short_answer","question":"Wer bestimmt welche Suchtechniken angewendet werden?","answers":["der hundeführer im rahmen der prüfung; nicht die prüfungskommission","der hundeführer","der hundefuehrer"],"points":1},
+        {"id":"4-21","type":"short_answer","question":"Welches Kapitel der DVO 2015/1998 behandelt Sprengstoffspürhund?","answers":["kapitel zu sprengstoffspürhund","anhang zur sprengstoffspürhunderegelung"],"points":1},
+        {"id":"4-22","type":"short_answer","question":"Was ist ein 100-Stunden-Test?","answers":["kontrolle des leistungsstands nach 100 dienststunden","test zur überprüfung nach 100 dienststunden"],"points":1},
+        {"id":"4-23","type":"short_answer","question":"Wer darf Wiederholungsschulung durchführen?","answers":["zugelassener ausbilder"],"points":1},
+        {"id":"4-24","type":"short_answer","question":"Zuverlässigkeitsüberprüfung §7 LuftSiG läuft ab: An wen wenden?","answers":["zuständige behörde","sicherheitsbehörde","dienststelle"],"points":2},
+        {"id":"4-25","type":"short_answer","question":"'Brisante Sprengstoffe lösen schneller aus' – Richtig oder falsch?","answers":["falsch"],"points":1},
+        {"id":"4-26","type":"short_answer","question":"Koffer auf, Probenglas raus, Glas auf, Stoff mit Pinzette greifen, Glas zurück, Versteck suchen, Stoff einbringen. Was stimmt nicht?","answers":["zuerst versteck wählen dann glas öffnen; geruchsstrom vermeiden","erst versteck wählen; dann glas öffnen; ziel ist kein unnötiger geruchsstrom"],"points":1},
+        {"id":"4-27","type":"short_answer","question":"Nach Training: Doppel- oder Vier-Augen-Check – worauf achten?","answers":["alle stoffe vorhanden; alles im richtigen glas; alles richtig verschlossen"],"points":3},
+        {"id":"4-28","type":"short_answer","question":"Terrorist platziert mit bloßen Händen Sprengstoff in luftdichte Tupperdose. Hund kann trotzdem reagieren. Warum?","answers":["sprengstoffkontaminationen an der außenseite","spuren an außenfläche","kontamination außen"],"points":1},
+        {"id":"4-29","type":"short_answer","question":"Nach 50 Std Dienst zum 100 Std Test. Warum?","answers":["suchzeit plus pausenzeit ergibt dienstzeit; prüfungstermine richten sich nach dienststunden"],"points":1},
+        {"id":"4-30","type":"short_answer","question":"Sie sind unsicher zu Gefahren und Giftigkeit von Sprengstoffen. Wo erhalten Sie Infos?","answers":["zugelassener ausbilder; gefahrstoffdatenblätter; hersteller","zugelassener ausbilder; gefahrstoffblaetter; hersteller"],"points":3},
+        {"id":"4-31","type":"short_answer","question":"In welchen Intervallen Wiederholungsschulung? Alternative?","answers":["alle 6 wochen oder wöchentliches erkennungstraining dann alle 12 wochen","alle 6 wochen oder woechentliches erkennungstraining dann alle 12 wochen"],"points":2}
+      ]
+    },
+    {
+      "id":"mod5",
+      "title":"Modul 5 – Kynologisches Grundwissen",
+      "questions":[
+        {"id":"5-1","type":"short_answer","question":"Wie viele Zähne hat ein Hund?","answers":["42"],"points":1},
+        {"id":"5-2","type":"short_answer","question":"Nenne drei Gründe, warum die Riechleistung eines Hundes die des Menschen übertrifft.","answers":["mehr riechzellen; größeres riechhirn; mehr atemzüge; räumliches riechen","mehr riechzellen; groesseres riechhirn; mehr atemzuege; raeumliches riechen"],"points":3},
+        {"id":"5-3","type":"short_answer","question":"Nenne drei Komfortverhalten (Verhalten für Körperpflege oder Wohlbefinden).","answers":["putzen; liegen; gähnen; suhlen","putzen; liegen; gaehnen; suhlen"],"points":3},
+        {"id":"5-4","type":"short_answer","question":"Hund fletscht Zähne, wirkt geduckt – Interpretation: Beute- oder Verteidigungsverhalten?","answers":["defensives drohen; verteidigungsverhalten; unsicherheit","defensives drohverhalten"],"points":4},
+        {"id":"5-5","type":"short_answer","question":"Hund bremst vor Ihnen, Vorderbeine gestreckt, Oberkörper tief, bellt, rennt weg. Bedeutung?","answers":["spielaufforderung","spiel mit mir"],"points":1},
+        {"id":"5-6","type":"short_answer","question":"Hund nimmt anderen Rüden wahr, markiert, scharrt, macht sich groß. Beurteile Aussagen: A Imponierverhalten? B Wollen spielen? C Imponieren kann in Drohverhalten übergehen.","answers":["a richtig; b falsch; c richtig"],"points":3},
+        {"id":"5-7","type":"short_answer","question":"Hund droht: Zähne zeigen, Mundwinkel nach vorn, Ohren auf, starrer Blick. Einschätzung?","answers":["offensives drohen"],"points":2},
+        {"id":"5-8","type":"short_answer","question":"Junger Hund springt an, leckt Mundwinkel. Schwanz flach schnell. Einschätzung?","answers":["devote begrüßung","devote begruessung","unterwürfige begruessung","unterwürfige begrüßung"],"points":1},
+        {"id":"5-9","type":"short_answer","question":"Hund leckt sich Schnauze nach Kommando 'Bleib'. Was ist das? Wozu dient es?","answers":["beschwichtigung; signalisiert friedfertigkeit; hemmt aggression"],"points":2},
+        {"id":"5-10","type":"short_answer","question":"Wie viel Auslauf benötigt ein Hund neben Dienstzeit?","answers":["1 std","eine stunde"],"points":1},
+        {"id":"5-11","type":"short_answer","question":"Nenne zwei Gesetze/Verordnungen zum Umgang mit Hunden.","answers":["tierschg","landeshundeverordnung","tierschhuv"],"points":2},
+        {"id":"5-12","type":"short_answer","question":"Wie lange ist Gültigkeit einer Schutzimpfung?","answers":["4 jahre","vier jahre","nach herstellerangabe"],"points":1},
+        {"id":"5-13","type":"short_answer","question":"Parasiten nur bei sichtbarem Befall behandeln? Richtig oder falsch?","answers":["falsch"],"points":1},
+        {"id":"5-14","type":"short_answer","question":"Blutung durch Schnitt am Vorderlauf: Nenne zwei nächste Schritte.","answers":["blutung stillen; desinfizieren; verbinden; tierarzt"],"points":2},
+        {"id":"5-15","type":"short_answer","question":"Hund blutet aus dem Maul nach Ballspiel: zwei Schritte.","answers":["kaltes wasser; verletzung begutachten; tierarzt falls nötig"],"points":2},
+        {"id":"5-16","type":"short_answer","question":"Hund frisst giftige Substanz: drei obligatorische Schritte.","answers":["hund aus situation holen; probe mitnehmen; tierarzt anrufen und informieren","hund sichern; probe sichern; tierarzt informieren"],"points":3},
+        {"id":"5-17","type":"short_answer","question":"Hund erbricht, pumpt, baut ab: Diagnose & nächster Schritt.","answers":["magendrehung; sofort tierarzt","magenverdrehung; sofort tierarzt"],"points":3},
+        {"id":"5-18","type":"short_answer","question":"Sommer: hecheln, taumeln, schwach. A Was ist los? B Drei Schritte? C Nasse Decken gute Idee?","answers":["hitzschlag; ortswechsel; hund kühlen; wasser geben; keine komplett nassen decken die wärme stauen","hitzschlag; an einen kühlen ort bringen; mäßig kühlen; wasser anbieten; nicht schockartig überkühlen"],"points":5},
+        {"id":"5-19","type":"short_answer","question":"Hündin nach Läufigkeit fiebrig, Ausfluss. Einschätzung & Handlung.","answers":["pyometra; tierarzt","gebärmutterentzündung; tierarzt"],"points":2},
+        {"id":"5-20","type":"short_answer","question":"Bewusstlosen Hund auf welche Seite legen?","answers":["in seitenlage; auf die seite","stabile seitenlage"],"points":1},
+        {"id":"5-21","type":"short_answer","question":"Reanimations-Kurzbezeichnung ABC: Wofür steht sie?","answers":["atemwege frei machen; beatmen; cardiopulmonale reanimation","atemwege frei; beatmung; herz-druck-massage"],"points":4},
+        {"id":"5-22","type":"short_answer","question":"Nenne drei Anforderungen an einen zukünftigen Diensthund.","answers":["gesund; sozial; triebstark"],"points":3},
+        {"id":"5-23","type":"short_answer","question":"Wofür stehen HD und ED?","answers":["hüftgelenksdysplasie; ellbogendysplasie","huftgelenksdysplasie; ellenbogendysplasie"],"points":2},
+        {"id":"5-24","type":"short_answer","question":"Hund mit Widerristhöhe >65cm: Mindestgröße Zwinger?","answers":["40 qm","40m2","40 quadratmeter"],"points":1},
+        {"id":"5-25","type":"short_answer","question":"Gesunde Körpertemperatur großer Hund? (°C)","answers":["37,5-38,5","37.5-38.5","37,5 - 38,5"],"points":1},
+        {"id":"5-26","type":"short_answer","question":"Hund atmet beim Suchen bis zu 300 / min. Richtig oder falsch?","answers":["richtig"],"points":1},
+        {"id":"5-27","type":"short_answer","question":"Hunde sind vollkommen farbenblind. Richtig oder falsch?","answers":["falsch"],"points":1},
+        {"id":"5-28","type":"short_answer","question":"Nenne drei Gründe, dass der Hund besser hört als der Mensch.","answers":["größerer frequenzbereich; niedrigerer schwellenwert; bewegliche ohrmuschel","groesserer frequenzbereich; niedrigerer schwellenwert; bewegliche ohrmuschel"],"points":3},
+        {"id":"5-29","type":"short_answer","question":"Unsere Hunde sind robuste Gebrauchshunde und werden im Zweifel von alleine wieder gesund. Richtig oder falsch?","answers":["falsch"],"points":1},
+        {"id":"5-30","type":"short_answer","question":"An wen wenden bei gesundheitlichen Auffälligkeiten? Und bei Verhalten?","answers":["tierarzt bei gesundheit; zugelassener ausbilder bei verhalten","tierarzt; ausbilder"],"points":2},
+        {"id":"5-31","type":"short_answer","question":"Wo liegt das Herz beim Hund (ungefähre Position)?","answers":["linke brustkorbseite hinter dem linken vorderbein; etwa 3.-6. rippe"],"points":1}
+      ]
+    }
+  ]
+};
+
+let currentModule = null;
+let qIndex = 0;
+let score = 0;
+let answersGiven = {};
+
+function $(id){ return document.getElementById(id); }
+
+function init(){
+  const list = $("moduleList");
+  data.modules.forEach(m => {
+    const li = document.createElement("li");
+    li.textContent = `${m.title} — ${m.questions.length} Fragen`;
+    li.onclick = ()=> startModule(m.id);
+    list.appendChild(li);
+  });
+
+  $("backBtn").onclick = ()=> {
+    $("quiz").style.display="none";
+    $("result").style.display="none";
+    $("main").style.display="block";
+  };
+  $("skipBtn").onclick = ()=> { recordAnswer(null,true); };
+  $("submitBtn").onclick = ()=> handleSubmit();
+  $("restartBtn").onclick = ()=> {
+    answersGiven={}; score=0; qIndex=0;
+    $("result").style.display="none";
+    $("main").style.display="block";
+  };
+}
+
+function startModule(id){
+  currentModule = data.modules.find(m=>m.id===id);
+  qIndex = 0; score = 0; answersGiven = {};
+  $("main").style.display="none";
+  $("result").style.display="none";
+  $("quiz").style.display="block";
+  $("moduleTitle").textContent = currentModule.title;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = currentModule.questions[qIndex];
+  $("qbox").innerHTML = `<div class="question">${qIndex+1}. ${q.question}</div>`;
+  $("controls").innerHTML = '';
+  $("progress").textContent = `Frage ${qIndex+1} / ${currentModule.questions.length} — Punkte bisher: ${score}`;
+
+  if(q.type === "short_answer"){
+    const input = document.createElement("input");
+    input.type="text"; input.id="answerInput";
+    input.placeholder="Kurzantwort eingeben...";
+    input.onkeyup = ()=> { $("submitBtn").disabled = input.value.trim()===""; };
+    $("controls").appendChild(input);
+    $("submitBtn").disabled = true;
+  } else if(q.type === "mcq"){
+    const ul = document.createElement("ul"); ul.className="mcq-list";
+    q.options.forEach(opt=>{
+      const li = document.createElement("li"); li.textContent=opt;
+      li.onclick = ()=> {
+        recordAnswer(opt,false, opt===q.correctOption);
+      };
+      ul.appendChild(li);
+    });
+    $("controls").appendChild(ul);
+    $("submitBtn").disabled = true;
+  }
+}
+
+function handleSubmit(){
+  const q = currentModule.questions[qIndex];
+  if(q.type==="short_answer"){
+    const input = $("answerInput");
+    const given = input.value.trim();
+    const correct = isAnswerCorrect(q, given);
+    recordAnswer(given,false,correct);
+  }
+}
+
+function normalize(s){ return (s||"").toString().trim().toLowerCase().replace(/\s+/g," "); }
+
+function isAnswerCorrect(q, given){
+  const g = normalize(given);
+  if(g==="") return false;
+  if(!q.answers || q.answers.length===0) return false;
+  for(const acc of q.answers){
+    const a = normalize(acc);
+    if(a === g) return true;
+    if(a.includes(g) || g.includes(a)) return true;
+  }
+  return false;
+}
+
+function recordAnswer(given, skipped=false, correct=false){
+  const q = currentModule.questions[qIndex];
+  if(!skipped && given===null && !correct) return;
+  if(!skipped && !correct){
+    correct = isAnswerCorrect(q, given || "");
+  }
+  answersGiven[q.id] = {question:q.question, given: given || "", correct: !!correct, points: q.points};
+  if(correct) score += (q.points||1);
+  if(qIndex < currentModule.questions.length -1){
+    qIndex++; renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult(){
+  $("quiz").style.display="none";
+  $("result").style.display="block";
+  const total = currentModule.questions.reduce((s,q)=> s + (q.points||1),0);
+  $("scoreBox").innerHTML = `Erreichte Punkte: <strong>${score}</strong> / ${total} — Ergebnis: <strong>${((score/total)*100).toFixed(1)} %</strong>`;
+  const review = $("reviewList"); review.innerHTML = "";
+  currentModule.questions.forEach(q=>{
+    const a = answersGiven[q.id] || {given:"(keine)", correct:false};
+    const card = document.createElement("div"); card.className="review-card";
+    card.innerHTML = `<div style="font-weight:600">${q.question}</div>
+      <div class="small">Deine Antwort: ${a.given || "(keine)"} — ${a.correct ? '<span class="correct">Richtig</span>' : '<span class="wrong">Falsch</span>'}</div>
+      <div class="small">Akzeptierte Antwort(en): ${ (q.answers || []).join(" / ") }</div>`;
+    review.appendChild(card);
+  });
+}
+
+init();
+</script>
+
+<footer>Erstellt aus deinen Lernunterlagen — Module 2–5</footer>
+</body>
+</html>
